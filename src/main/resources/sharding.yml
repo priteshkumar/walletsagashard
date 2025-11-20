@@ -1,0 +1,37 @@
+dataSources:
+  shardwallet1:
+    jdbcUrl: jdbc:mysql://localhost:3306/shardwallet1
+    username: mavix
+    password: password
+    driverClassName: com.mysql.cj.jdbc.Driver
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+  shardwallet2:
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    jdbcUrl: jdbc:mysql://localhost:3306/shardwallet2
+    username: mavix
+    password: password
+rules:
+  - !SHARDING
+    defaultDatabaseStrategy:
+      standard:
+        shardingColumn: id
+        shardingAlgorithmName: db-inline
+    tables:
+      user:
+        actualDataNodes: shardwallet${1..2}.user
+        databaseStrategy:
+          standard:
+            shardingColumn: id
+            shardingAlgorithmName: db-inline
+        keyGenerateStrategy:
+          column: id
+          keyGeneratorName: snowflakestrategy
+    keyGenerators:
+      snowflakestrategy:
+        type: SNOWFLAKE
+    shardingAlgorithms:
+      db-inline:
+        type: INLINE
+        props:
+          algorithm-expression: shardwallet${id % 2 + 1}
